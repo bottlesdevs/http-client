@@ -1,0 +1,17 @@
+[package]
+name = "http-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+readme = "README.md"
+
+[dependencies]
+futures-core.workspace = true
+futures-lite.workspace = true
+futures-util = { workspace = true, features = ["io"] }
+http.workspace = true
+reqwest.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
