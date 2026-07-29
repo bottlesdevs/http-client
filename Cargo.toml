@@ -5,13 +5,17 @@ edition.workspace = true
 license.workspace = true
 readme = "README.md"
 
+[features]
+default = ["reqwest"]
+reqwest = ["dep:futures-util", "dep:reqwest", "dep:tokio"]
+
 [dependencies]
 futures-core.workspace = true
 futures-lite.workspace = true
-futures-util = { workspace = true, features = ["io"] }
+futures-util = { workspace = true, features = ["io"], optional = true }
 http.workspace = true
-reqwest.workspace = true
-tokio = { workspace = true, features = ["rt"] }
+reqwest = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["rt"], optional = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

@@ -4,8 +4,10 @@ use futures_core::future::BoxFuture;
 use futures_lite::io::{AsyncRead, Cursor};
 use http::{Request, Response};
 
+#[cfg(feature = "reqwest")]
 mod reqwest;
 
+#[cfg(feature = "reqwest")]
 pub use reqwest::ReqwestClient;
 
 pub type Error = Box<dyn StdError + Send + Sync>;
@@ -46,6 +48,7 @@ pub fn body(bytes: impl Into<Vec<u8>>) -> Body {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "reqwest")]
     use std::{
         io::{Read, Write},
         net::TcpListener,
@@ -79,6 +82,7 @@ mod tests {
         });
     }
 
+    #[cfg(feature = "reqwest")]
     #[tokio::test]
     async fn reqwest_backend_runs_on_its_tokio_handle() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
