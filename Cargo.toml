@@ -1,8 +1,15 @@
 [package]
 name = "http-client"
+description = "A small async download manager for Bottles Next written in Rust, built with reqwest and tokio."
 version.workspace = true
+authors.workspace = true
 edition.workspace = true
 license.workspace = true
+repository = "https://github.com/bottlesdevs/http-client/"
+homepage = ""
+categories = [""]
+keywords = [""]
+exclude = [""]
 readme = "README.md"
 
 [features]
