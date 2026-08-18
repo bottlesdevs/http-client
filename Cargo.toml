@@ -14,9 +14,11 @@ readme = "README.md"
 
 [features]
 default = ["reqwest"]
-reqwest = ["dep:futures-util", "dep:reqwest", "dep:tokio"]
+reqwest = ["dep:async-channel", "dep:bytes", "dep:futures-util", "dep:reqwest", "dep:tokio"]
 
 [dependencies]
+async-channel = { workspace = true, optional = true }
+bytes = { version = "1", optional = true }
 futures-core.workspace = true
 futures-lite.workspace = true
 futures-util = { workspace = true, features = ["io"], optional = true }
@@ -25,4 +27,5 @@ reqwest = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["rt"], optional = true }
 
 [dev-dependencies]
+async-io.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
