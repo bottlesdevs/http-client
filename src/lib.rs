@@ -147,4 +147,39 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(bytes, b"body");
     }
+
+    #[cfg(feature = "reqwest")]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn dropping_request_aborts_reqwest_task() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let (accepted_tx, accepted_rx) = std::sync::mpsc::channel();
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream
+                .set_read_timeout(Some(std::time::Duration::from_secs(2)))
+                .unwrap();
+            accepted_tx.send(()).unwrap();
+            let mut bytes = [0; 1024];
+            loop {
+                match stream.read(&mut bytes) {
+                    Ok(0) => return true,
+                    Ok(_) => {}
+                    Err(_) => return false,
+                }
+            }
+        });
+        let client = ReqwestClient::new().unwrap();
+        let request = Request::get(format!("http://{address}"))
+            .body(Vec::new())
+            .unwrap();
+        let request = client.send(request);
+
+        accepted_rx
+            .recv_timeout(std::time::Duration::from_secs(2))
+            .unwrap();
+        drop(request);
+
+        assert!(server.join().unwrap());
+    }
 }

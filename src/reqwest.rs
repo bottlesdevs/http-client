@@ -2,6 +2,7 @@ use futures_core::future::BoxFuture;
 use futures_util::TryStreamExt;
 use http::Response;
 use tokio::runtime::Handle;
+use tokio_util::task::AbortOnDropHandle;
 
 use crate::{Body, HttpClient, HttpRequest, HttpResponse, Result};
 
@@ -27,7 +28,7 @@ impl ReqwestClient {
 impl HttpClient for ReqwestClient {
     fn send(&self, request: HttpRequest) -> BoxFuture<'static, Result<HttpResponse>> {
         let client = self.client.clone();
-        let task = self.handle.spawn(async move {
+        let task = AbortOnDropHandle::new(self.handle.spawn(async move {
             let (parts, body) = request.into_parts();
             let response = client
                 .request(parts.method, parts.uri.to_string())
@@ -51,7 +52,7 @@ impl HttpClient for ReqwestClient {
                 .body(body)?;
             *response.headers_mut() = headers;
             Ok(response)
-        });
+        }));
 
         Box::pin(async move { task.await? })
     }

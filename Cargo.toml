@@ -14,7 +14,7 @@ readme = "README.md"
 
 [features]
 default = ["reqwest"]
-reqwest = ["dep:futures-util", "dep:reqwest", "dep:tokio"]
+reqwest = ["dep:futures-util", "dep:reqwest", "dep:tokio", "dep:tokio-util"]
 
 [dependencies]
 futures-core.workspace = true
@@ -23,6 +23,7 @@ futures-util = { workspace = true, features = ["io"], optional = true }
 http.workspace = true
 reqwest = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["rt"], optional = true }
+tokio-util = { workspace = true, features = ["rt"], optional = true }
 
 [dev-dependencies]
 async-io.workspace = true
