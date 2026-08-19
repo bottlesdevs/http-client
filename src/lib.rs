@@ -107,4 +107,44 @@ mod tests {
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(bytes, b"body");
     }
+
+    #[cfg(feature = "reqwest")]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn reqwest_body_reads_without_a_tokio_reactor() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0; 1024];
+            let _ = stream.read(&mut request).unwrap();
+            stream
+                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n")
+                .unwrap();
+            stream.flush().unwrap();
+            thread::sleep(std::time::Duration::from_millis(100));
+            stream.write_all(b"body").unwrap();
+        });
+        let client = ReqwestClient::new().unwrap();
+        let request = Request::get(format!("http://{address}"))
+            .body(Vec::new())
+            .unwrap();
+        let response = client.send(request).await.unwrap();
+
+        let status = response.status();
+        let mut body = response.into_body();
+
+        let bytes = thread::spawn(move || {
+            async_io::block_on(async move {
+                let mut bytes = Vec::new();
+                body.read_to_end(&mut bytes).await.unwrap();
+                bytes
+            })
+        })
+        .join()
+        .unwrap();
+        server.join().unwrap();
+
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(bytes, b"body");
+    }
 }
